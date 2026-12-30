@@ -1,0 +1,6 @@
+{
+  "name": "TAX SAHAY",
+  "description": "House Tax Collection Through Digital Media — trilingual civic awareness platform, BBMP guidance, surveys, QR poster studio, and analytics dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,542 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: 'Manrope', 'Noto Sans Devanagari', 'Noto Sans Kannada', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Noto Sans Devanagari', 'Noto Sans Kannada', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-civic-canvas: #FAF9F6;
+  --color-civic-surface: #FFFFFF;
+  --color-civic-subtle: #F3F1EC;
+  --color-civic-border: #E5E2DC;
+  --color-civic-border-strong: #D1CCC2;
+  --color-civic-ink: #1C1F24;
+  --color-civic-body: #3C4149;
+  --color-civic-muted: #6B727C;
+  --color-civic-navy: #0F2744;
+  --color-civic-navy-hover: #16365C;
+  --color-civic-navy-soft: #EEF2F6;
+  --color-civic-emerald: #1B6B50;
+  --color-civic-emerald-hover: #155740;
+  --color-civic-emerald-soft: #EDF6F2;
+  --color-civic-ochre: #8C5A16;
+  --color-civic-danger: #A63A32;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: #FAF9F6;
+    color: #1C1F24;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow-x: clip;
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.65;
+    letter-spacing: -0.005em;
+    background-color: #FAF9F6;
+    color: #1C1F24;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    font-family: var(--font-sans);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: #1C1F24;
+    text-wrap: balance;
+    letter-spacing: -0.02em;
+  }
+
+  h3,
+  h4 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: #DCE5EE;
+    color: #0F2744;
+  }
+}
+
+/* Generous line height and neutral tracking for Devanagari matras and Kannada ottaksharas.
+   Kept outside @layer base so utility tracking-* / leading-* classes never clip Indic scripts. */
+html[lang="hi"] body,
+html[lang="kn"] body {
+  line-height: 1.8;
+  letter-spacing: 0em;
+}
+
+html[lang="hi"] h1,
+html[lang="hi"] h2,
+html[lang="hi"] h3,
+html[lang="hi"] h4,
+html[lang="kn"] h1,
+html[lang="kn"] h2,
+html[lang="kn"] h3,
+html[lang="kn"] h4 {
+  line-height: 1.42;
+  letter-spacing: 0em;
+}
+
+html[lang="hi"] .swiss-eyebrow,
+html[lang="kn"] .swiss-eyebrow {
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+@layer components {
+  /* Single-elevation editorial surface */
+  .civic-card,
+  .swiss-panel {
+    border-radius: 0.75rem;
+    border: 1px solid #E5E2DC;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(28, 31, 36, 0.03);
+  }
+
+  .civic-card-hover,
+  .swiss-panel-interactive {
+    border-radius: 0.75rem;
+    border: 1px solid #E5E2DC;
+    background-color: #FFFFFF;
+    box-shadow: 0 1px 2px rgba(28, 31, 36, 0.025);
+    transition:
+      transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      background-color 180ms ease;
+  }
+
+  .civic-card-hover:hover,
+  .swiss-panel-interactive:hover {
+    border-color: #CFCAC0;
+    box-shadow: 0 8px 20px -14px rgba(15, 39, 68, 0.14), 0 1px 3px rgba(28, 31, 36, 0.04);
+    transform: translateY(-2px);
+  }
+
+  /* Primary Action: Solid Deep Navy (zero flashy gradient) */
+  .swiss-btn-primary {
+    border-radius: 0.5rem;
+    border: 1px solid #0F2744;
+    background-color: #0F2744;
+    color: #FFFFFF;
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .swiss-btn-primary:hover:not(:disabled) {
+    background-color: #16365C;
+    border-color: #16365C;
+    box-shadow: 0 4px 12px -6px rgba(15, 39, 68, 0.35);
+    transform: translateY(-1px);
+  }
+
+  .swiss-btn-primary:active:not(:disabled) {
+    transform: scale(0.985);
+    box-shadow: none;
+  }
+
+  .swiss-btn-primary:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  /* Secondary Action: Crisp Warm-Hairline White */
+  .swiss-btn-secondary {
+    border-radius: 0.5rem;
+    border: 1px solid #D1CCC2;
+    background-color: #FFFFFF;
+    color: #1C1F24;
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 150ms ease,
+      border-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .swiss-btn-secondary:hover:not(:disabled) {
+    background-color: #F3F1EC;
+    border-color: #B8B2A6;
+    color: #0F2744;
+    transform: translateY(-1px);
+  }
+
+  .swiss-btn-secondary:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .swiss-btn-secondary:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  /* Highlight Action: Muted Emerald Green */
+  .civic-btn-emerald {
+    border-radius: 0.5rem;
+    border: 1px solid #1B6B50;
+    background-color: #1B6B50;
+    color: #FFFFFF;
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .civic-btn-emerald:hover:not(:disabled) {
+    background-color: #155740;
+    border-color: #155740;
+    box-shadow: 0 4px 12px -6px rgba(27, 107, 80, 0.38);
+    transform: translateY(-1px);
+  }
+
+  .civic-btn-emerald:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .civic-btn-emerald:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .swiss-tap {
+    transition:
+      transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+
+  .swiss-tap:active:not(:disabled) {
+    transform: scale(0.985);
+  }
+
+  .swiss-input {
+    border-radius: 0.5rem;
+    border: 1px solid #D1CCC2;
+    background-color: #FFFFFF;
+    color: #1C1F24;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+
+  .swiss-input:focus {
+    outline: none;
+    border-color: #0F2744;
+    box-shadow: 0 0 0 3px rgba(15, 39, 68, 0.1);
+  }
+
+  .swiss-eyebrow {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+  }
+
+  /* Neutral container rail helper (disabled flashy radial spotlight) */
+  .civic-spotlight {
+    position: relative;
+  }
+
+  /* 3D Flip Card (Myth vs. Reality) */
+  .flip-card {
+    perspective: 1200px;
+  }
+
+  .flip-card-inner {
+    display: grid;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .flip-card[data-flipped="true"] .flip-card-inner {
+    transform: rotateY(180deg);
+  }
+
+  .flip-card-face {
+    grid-area: 1 / 1;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+  }
+
+  .flip-card-back {
+    transform: rotateY(180deg);
+  }
+
+  /* Smooth editorial transitions */
+  .animate-slide-next {
+    animation: civic-slide-next 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-slide-prev {
+    animation: civic-slide-prev 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-fade-up {
+    animation: civic-fade-up 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-check-pop {
+    animation: civic-check-pop 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .animate-chat-enter {
+    animation: civic-chat-enter 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: bottom right;
+  }
+
+  .animate-chat-exit {
+    animation: civic-chat-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+    transform-origin: bottom right;
+  }
+
+  .animate-menu-in {
+    animation: civic-menu-in 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    transform-origin: top center;
+  }
+
+  .animate-modal-in {
+    animation: civic-modal-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-pin-ring {
+    animation: civic-pin-pulse 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  /* Warm neutral skeleton shimmer */
+  .swiss-shimmer {
+    border-radius: 0.375rem;
+    background: linear-gradient(90deg, #ECEAE4 25%, #F5F3EE 50%, #ECEAE4 75%);
+    background-size: 200% 100%;
+    animation: civic-shimmer 1.4s ease-in-out infinite;
+  }
+
+  /* Animated SVG Confirmation Checkmark */
+  .check-circle-draw {
+    stroke-dasharray: 166;
+    stroke-dashoffset: 166;
+    animation: civic-stroke 460ms cubic-bezier(0.65, 0, 0.45, 1) forwards;
+  }
+
+  .check-tick-draw {
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: civic-stroke 280ms cubic-bezier(0.65, 0, 0.45, 1) 320ms forwards;
+  }
+
+  /* Subtle scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 380ms cubic-bezier(0.16, 1, 0.3, 1),
+      transform 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .route-fade {
+    animation: civic-fade-up 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes civic-slide-next {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes civic-slide-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes civic-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes civic-check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes civic-chat-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes civic-chat-exit {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+}
+
+@keyframes civic-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes civic-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes civic-pin-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%, 100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+@keyframes civic-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes civic-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Smooth print styling for Awareness Poster */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  #printable-poster,
+  #printable-poster * {
+    visibility: visible;
+  }
+
+  #printable-poster {
+    position: fixed;
+    inset: 0;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    box-shadow: none;
+    border: none;
+  }
+
+  #printable-poster canvas {
+    max-width: 100vw;
+    max-height: 100vh;
+    width: auto !important;
+    height: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .check-circle-draw,
+  .check-tick-draw {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

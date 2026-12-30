@@ -1,0 +1,330 @@
+{
+  "entities": {
+    "BeforeSurvey": {
+      "title": "BeforeSurvey",
+      "description": "Anonymous resident baseline awareness survey submitted before reading the house-tax guide.",
+      "type": "object",
+      "properties": {
+        "surveyType": {
+          "type": "string",
+          "enum": ["before"],
+          "description": "Discriminator ensuring strict separation from after_surveys."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "kn"],
+          "description": "Active UI language at time of submission."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via Firestore serverTimestamp()."
+        },
+        "clientSubmittedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Client ISO-8601 fallback timestamp for display before server sync."
+        },
+        "wardOrArea": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional Bengaluru ward or locality name."
+        },
+        "answers": {
+          "type": "object",
+          "description": "Map of the 6 baseline survey responses."
+        },
+        "awarenessScore": {
+          "type": "integer",
+          "description": "Deterministic score between 0 and 100 computed using shared weights."
+        },
+        "appVersion": {
+          "type": "string",
+          "enum": ["1.0.0"],
+          "description": "Application schema version."
+        }
+      },
+      "required": [
+        "surveyType",
+        "language",
+        "submittedAt",
+        "clientSubmittedAt",
+        "wardOrArea",
+        "answers",
+        "awarenessScore",
+        "appVersion"
+      ]
+    },
+    "AfterSurvey": {
+      "title": "AfterSurvey",
+      "description": "Anonymous resident post-guidance awareness survey submitted after reading the house-tax guide.",
+      "type": "object",
+      "properties": {
+        "surveyType": {
+          "type": "string",
+          "enum": ["after"],
+          "description": "Discriminator ensuring strict separation from before_surveys."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "kn"],
+          "description": "Active UI language at time of submission."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via Firestore serverTimestamp()."
+        },
+        "clientSubmittedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Client ISO-8601 fallback timestamp for display before server sync."
+        },
+        "wardOrArea": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional Bengaluru ward or locality name."
+        },
+        "answers": {
+          "type": "object",
+          "description": "Map of the 6 post-awareness survey responses."
+        },
+        "awarenessScore": {
+          "type": "integer",
+          "description": "Deterministic score between 0 and 100 computed using shared weights."
+        },
+        "appVersion": {
+          "type": "string",
+          "enum": ["1.0.0"],
+          "description": "Application schema version."
+        }
+      },
+      "required": [
+        "surveyType",
+        "language",
+        "submittedAt",
+        "clientSubmittedAt",
+        "wardOrArea",
+        "answers",
+        "awarenessScore",
+        "appVersion"
+      ]
+    },
+    "FeedbackEntry": {
+      "title": "FeedbackEntry",
+      "description": "Resident usability and clarity feedback for the TAX SAHAY platform.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "kn"],
+          "description": "Active UI language at time of submission."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via Firestore serverTimestamp()."
+        },
+        "clientSubmittedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Client ISO-8601 fallback timestamp."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional resident name."
+        },
+        "wardOrArea": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional Bengaluru ward or locality."
+        },
+        "overallRating": {
+          "type": "integer",
+          "description": "Overall rating from 1 to 5."
+        },
+        "easeOfUnderstanding": {
+          "type": "string",
+          "enum": ["very_easy", "easy", "neutral", "difficult"],
+          "description": "Perceived ease of understanding."
+        },
+        "languageClarityRating": {
+          "type": "integer",
+          "description": "Language clarity rating from 1 to 5."
+        },
+        "suggestions": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 1000,
+          "description": "Resident suggestions and comments."
+        },
+        "appVersion": {
+          "type": "string",
+          "enum": ["1.0.0"],
+          "description": "Application schema version."
+        }
+      },
+      "required": [
+        "language",
+        "submittedAt",
+        "clientSubmittedAt",
+        "name",
+        "wardOrArea",
+        "overallRating",
+        "easeOfUnderstanding",
+        "languageClarityRating",
+        "suggestions",
+        "appVersion"
+      ]
+    },
+    "OfficialAnnouncement": {
+      "title": "OfficialAnnouncement",
+      "description": "Verified official BBMP or Government of Karnataka house-tax announcement published automatically by the scheduled Cloud Function.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "object",
+          "description": "Localized announcement title map with keys en, hi, kn."
+        },
+        "summary": {
+          "type": "object",
+          "description": "Localized plain-language explanation map with keys en, hi, kn."
+        },
+        "sourceName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Official government source name."
+        },
+        "sourceUrl": {
+          "type": "string",
+          "maxLength": 400,
+          "pattern": "^https://([a-zA-Z0-9-]+\\.)+(gov|nic)\\.in(/.*)?$",
+          "description": "Verified official .gov.in or .nic.in HTTPS URL."
+        },
+        "publishedDate": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date string (YYYY-MM-DD) of the official announcement."
+        },
+        "verifiedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the official source was verified."
+        },
+        "verified": {
+          "type": "boolean",
+          "description": "Must be true for public visibility."
+        },
+        "dedupeKey": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Deterministic deduplication key derived from normalized source URL and title."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["portal_update", "tax_notice", "rebate_scheme", "civic_alert", "general"],
+          "description": "Announcement category."
+        }
+      },
+      "required": [
+        "title",
+        "summary",
+        "sourceName",
+        "sourceUrl",
+        "publishedDate",
+        "verifiedAt",
+        "verified",
+        "dedupeKey",
+        "category"
+      ]
+    },
+    "IssueReport": {
+      "title": "IssueReport",
+      "description": "Visitor-submitted report of incorrect, outdated, or misleading information on TAX SAHAY.",
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "enum": ["en", "hi", "kn"],
+          "description": "Active UI language at time of report."
+        },
+        "pageOrSection": {
+          "type": "string",
+          "enum": ["guide", "announcements", "faq", "chatbot", "survey", "poster", "other"],
+          "description": "Section of the platform where the issue was found."
+        },
+        "issueType": {
+          "type": "string",
+          "enum": ["outdated_info", "incorrect_detail", "broken_link", "translation_error", "accessibility", "other"],
+          "description": "Category of the reported issue."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Detailed description of the incorrect or outdated information."
+        },
+        "referenceUrl": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional official source or page URL supporting the correction."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["open"],
+          "description": "Initial report status set on creation."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via Firestore serverTimestamp()."
+        },
+        "clientSubmittedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Client ISO-8601 fallback timestamp."
+        },
+        "appVersion": {
+          "type": "string",
+          "enum": ["1.0.0"],
+          "description": "Application schema version."
+        }
+      },
+      "required": [
+        "language",
+        "pageOrSection",
+        "issueType",
+        "description",
+        "referenceUrl",
+        "status",
+        "submittedAt",
+        "clientSubmittedAt",
+        "appVersion"
+      ]
+    }
+  },
+  "firestore": {
+    "/before_surveys/{docId}": {
+      "schema": { "$ref": "#/entities/BeforeSurvey" },
+      "description": "Baseline resident awareness survey submissions (public create, admin read only, immutable)."
+    },
+    "/after_surveys/{docId}": {
+      "schema": { "$ref": "#/entities/AfterSurvey" },
+      "description": "Post-guide resident awareness survey submissions (public create, admin read only, immutable)."
+    },
+    "/feedback/{docId}": {
+      "schema": { "$ref": "#/entities/FeedbackEntry" },
+      "description": "Resident platform feedback submissions (public create, admin read only, immutable)."
+    },
+    "/announcements/{docId}": {
+      "schema": { "$ref": "#/entities/OfficialAnnouncement" },
+      "description": "Verified official BBMP/Karnataka house-tax announcements (public read verified only, backend/Cloud Function write only)."
+    },
+    "/issue_reports/{docId}": {
+      "schema": { "$ref": "#/entities/IssueReport" },
+      "description": "Resident reports of incorrect or outdated information (public create, admin read only, immutable)."
+    }
+  }
+}

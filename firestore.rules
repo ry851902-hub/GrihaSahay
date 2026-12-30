@@ -1,0 +1,283 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Shared Hardened Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Locked strictly to the single authorized project owner account.
+    // Even if another Firebase Auth account is created or obtains a token,
+    // Firestore denies all reads of survey and feedback records.
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'ry851902@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidLang(lang) {
+      return lang is string && lang in ['en', 'hi', 'kn'];
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // -------------------------------------------------------------------------
+    // Validation Blueprints
+    // -------------------------------------------------------------------------
+    function isValidBeforeAnswers(answers) {
+      return answers is map
+        && answers.keys().hasAll([
+          'knowsHouseTax',
+          'knowsOfficialPortal',
+          'paidOnlineBefore',
+          'confidenceLevel',
+          'knowsRequiredDocuments',
+          'primaryChallenge'
+        ])
+        && answers.keys().hasOnly([
+          'knowsHouseTax',
+          'knowsOfficialPortal',
+          'paidOnlineBefore',
+          'confidenceLevel',
+          'knowsRequiredDocuments',
+          'primaryChallenge'
+        ])
+        && answers.knowsHouseTax in ['yes', 'somewhat', 'no']
+        && answers.knowsOfficialPortal in ['yes', 'no']
+        && answers.paidOnlineBefore in ['yes', 'no', 'not_applicable']
+        && isIntInRange(answers.confidenceLevel, 1, 5)
+        && answers.knowsRequiredDocuments in ['yes', 'somewhat', 'no']
+        && answers.primaryChallenge in [
+          'lack_of_awareness',
+          'language_barrier',
+          'portal_complexity',
+          'trust_concerns',
+          'none'
+        ];
+    }
+
+    function isValidBeforeSurvey(data) {
+      return data.keys().hasAll([
+          'surveyType',
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'wardOrArea',
+          'answers',
+          'awarenessScore',
+          'appVersion'
+        ])
+        && data.keys().hasOnly([
+          'surveyType',
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'wardOrArea',
+          'answers',
+          'awarenessScore',
+          'appVersion'
+        ])
+        && data.surveyType == 'before'
+        && isValidLang(data.language)
+        && data.submittedAt == request.time
+        && isBoundedString(data.clientSubmittedAt, 10, 40)
+        && isBoundedString(data.wardOrArea, 0, 100)
+        && isValidBeforeAnswers(data.answers)
+        && isIntInRange(data.awarenessScore, 0, 100)
+        && data.appVersion == '1.0.0';
+    }
+
+    function isValidAfterAnswers(answers) {
+      return answers is map
+        && answers.keys().hasAll([
+          'understandsHouseTaxNow',
+          'knowsOfficialPortalNow',
+          'willUseOfficialPortal',
+          'confidenceLevelAfter',
+          'knowsRequiredDocumentsNow',
+          'mostHelpfulFeature'
+        ])
+        && answers.keys().hasOnly([
+          'understandsHouseTaxNow',
+          'knowsOfficialPortalNow',
+          'willUseOfficialPortal',
+          'confidenceLevelAfter',
+          'knowsRequiredDocumentsNow',
+          'mostHelpfulFeature'
+        ])
+        && answers.understandsHouseTaxNow in ['yes', 'somewhat', 'no']
+        && answers.knowsOfficialPortalNow in ['yes', 'no']
+        && answers.willUseOfficialPortal in ['yes', 'maybe', 'no']
+        && isIntInRange(answers.confidenceLevelAfter, 1, 5)
+        && answers.knowsRequiredDocumentsNow in ['yes', 'somewhat', 'no']
+        && answers.mostHelpfulFeature in [
+          'tax_guide',
+          'local_language',
+          'bbmp_redirect',
+          'qr_poster'
+        ];
+    }
+
+    function isValidAfterSurvey(data) {
+      return data.keys().hasAll([
+          'surveyType',
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'wardOrArea',
+          'answers',
+          'awarenessScore',
+          'appVersion'
+        ])
+        && data.keys().hasOnly([
+          'surveyType',
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'wardOrArea',
+          'answers',
+          'awarenessScore',
+          'appVersion'
+        ])
+        && data.surveyType == 'after'
+        && isValidLang(data.language)
+        && data.submittedAt == request.time
+        && isBoundedString(data.clientSubmittedAt, 10, 40)
+        && isBoundedString(data.wardOrArea, 0, 100)
+        && isValidAfterAnswers(data.answers)
+        && isIntInRange(data.awarenessScore, 0, 100)
+        && data.appVersion == '1.0.0';
+    }
+
+    function isValidFeedback(data) {
+      return data.keys().hasAll([
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'name',
+          'wardOrArea',
+          'overallRating',
+          'easeOfUnderstanding',
+          'languageClarityRating',
+          'suggestions',
+          'appVersion'
+        ])
+        && data.keys().hasOnly([
+          'language',
+          'submittedAt',
+          'clientSubmittedAt',
+          'name',
+          'wardOrArea',
+          'overallRating',
+          'easeOfUnderstanding',
+          'languageClarityRating',
+          'suggestions',
+          'appVersion'
+        ])
+        && isValidLang(data.language)
+        && data.submittedAt == request.time
+        && isBoundedString(data.clientSubmittedAt, 10, 40)
+        && isBoundedString(data.name, 0, 80)
+        && isBoundedString(data.wardOrArea, 0, 100)
+        && isIntInRange(data.overallRating, 1, 5)
+        && data.easeOfUnderstanding in ['very_easy', 'easy', 'neutral', 'difficult']
+        && isIntInRange(data.languageClarityRating, 1, 5)
+        && isBoundedString(data.suggestions, 5, 1000)
+        && data.appVersion == '1.0.0';
+    }
+
+    function isValidIssueReport(data) {
+      return data.keys().hasAll([
+          'language',
+          'pageOrSection',
+          'issueType',
+          'description',
+          'referenceUrl',
+          'status',
+          'submittedAt',
+          'clientSubmittedAt',
+          'appVersion'
+        ])
+        && data.keys().hasOnly([
+          'language',
+          'pageOrSection',
+          'issueType',
+          'description',
+          'referenceUrl',
+          'status',
+          'submittedAt',
+          'clientSubmittedAt',
+          'appVersion'
+        ])
+        && isValidLang(data.language)
+        && data.pageOrSection in ['guide', 'announcements', 'faq', 'chatbot', 'survey', 'poster', 'other']
+        && data.issueType in ['outdated_info', 'incorrect_detail', 'broken_link', 'translation_error', 'accessibility', 'other']
+        && isBoundedString(data.description, 10, 1000)
+        && isBoundedString(data.referenceUrl, 0, 300)
+        && (data.referenceUrl == '' || data.referenceUrl.matches('^https?://.*'))
+        && data.status == 'open'
+        && data.submittedAt == request.time
+        && isBoundedString(data.clientSubmittedAt, 10, 40)
+        && data.appVersion == '1.0.0';
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+    match /before_surveys/{docId} {
+      allow create: if isValidId(docId) && isValidBeforeSurvey(incoming());
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /after_surveys/{docId} {
+      allow create: if isValidId(docId) && isValidAfterSurvey(incoming());
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /feedback/{docId} {
+      allow create: if isValidId(docId) && isValidFeedback(incoming());
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    // Verified official announcements: public read ONLY when verified == true.
+    // Writes happen strictly through trusted backend Cloud Functions (Admin SDK).
+    match /announcements/{docId} {
+      allow get: if isValidId(docId) && resource.data.verified == true;
+      allow list: if resource.data.verified == true;
+      allow create, update, delete: if false;
+    }
+
+    // Resident issue reports: public create (strictly validated), admin read only, immutable.
+    match /issue_reports/{docId} {
+      allow create: if isValidId(docId) && isValidIssueReport(incoming());
+      allow get: if isValidId(docId) && isAdmin();
+      allow list: if isAdmin();
+      allow update, delete: if false;
+    }
+  }
+}
